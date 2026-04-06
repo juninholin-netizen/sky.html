@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKYNET | SISTEMA RESTRITO</title>
+    <style>
+        :root {
+            --neon-purple: #a855f7;
+            --dark-bg: #050505;
+            --btn-bg: #111111;
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: var(--dark-bg); margin: 0; color: white; overflow: hidden; }
+
+        /* TELA DE LOGIN */
+        #login-screen {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.6s ease-in-out;
+        }
+
+        .skynet-logo {
+            font-size: 48px;
+            font-weight: bold;
+            letter-spacing: 5px;
+            margin-bottom: 10px;
+        }
+
+        .skynet-logo span { color: var(--neon-purple); }
+
+        .subtitle {
+            font-size: 12px;
+            color: #666;
+            letter-spacing: 2px;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+        }
+
+        .pin-dots {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .dot {
+            width: 15px;
+            height: 15px;
+            border: 2px solid #333;
+            border-radius: 50%;
+        }
+
+        .dot.active {
+            background-color: var(--neon-purple);
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 10px var(--neon-purple);
+        }
+
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 85px);
+            gap: 15px;
+        }
+
+        .key {
+            height: 85px;
+            background: var(--btn-bg);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            transition: 0.2s;
+            user-select: none;
+        }
+
+        .key:active { background: #222; transform: scale(0.95); }
+        .key-special { font-size: 18px; }
+
+        /* PAINEL PRINCIPAL (ESCONDIDO) */
+        #main-system {
+            display: none;
+            padding: 20px;
+            height: 100vh;
+            flex-direction: column;
+            align-items: center;
+            background: #000;
+        }
+
+        /* Reutilizando estilos do painel anterior */
+        .terminal {
+            width: 100%;
+            max-width: 500px;
+            background: #0a0a0a;
+            border: 1px solid var(--neon-purple);
+            padding: 15px;
+            height: 400px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 13px;
+        }
+
+        .hidden { display: none !important; }
+        .btn-scan {
+            width: 100%;
+            max-width: 500px;
+            margin-top: 20px;
+            padding: 15px;
+            background: transparent;
+            border: 1px solid var(--neon-purple);
+            color: var(--neon-purple);
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div id="login-screen">
+    <div class="skynet-logo">SKY<span>NET</span></div>
+    <div class="subtitle">SISTEMA RESTRITO. INSIRA O CÓDIGO DE ACESSO.</div>
+
+    <div class="pin-dots">
+        <div class="dot" id="dot-0"></div>
+        <div class="dot" id="dot-1"></div>
+        <div class="dot" id="dot-2"></div>
+        <div class="dot" id="dot-3"></div>
+    </div>
+
+    <div class="numpad">
+        <div class="key" onclick="press(1)">1</div>
+        <div class="key" onclick="press(2)">2</div>
+        <div class="key" onclick="press(3)">3</div>
+        <div class="key" onclick="press(4)">4</div>
+        <div class="key" onclick="press(5)">5</div>
+        <div class="key" onclick="press(6)">6</div>
+        <div class="key" onclick="press(7)">7</div>
+        <div class="key" onclick="press(8)">8</div>
+        <div class="key" onclick="press(9)">9</div>
+        <div class="key key-special" onclick="backspace()">⌫</div>
+        <div class="key" onclick="press(0)">0</div>
+        <div class="key key-special">ID</div>
+    </div>
+</div>
+
+<div id="main-system">
+    <h2 style="color: var(--neon-purple);">SISTEMA DE RASTREAMENTO</h2>
+    <div class="terminal" id="console">
+        [LOGIN]: ACESSO AUTORIZADO (GIGS-DEV)<br>
+        [INFO]: Aguardando protocolo de busca...
+    </div>
+    <button class="btn-scan" id="btn-run" onclick="startScan()">ESCANEAR TELEFONES PRÓXIMOS</button>
+</div>
+
+<script>
+    let input = "";
+    const correctPin = "1107";
+
+    function press(num) {
+        if (input.length < 4) {
+            input += num;
+            updateDots();
+            if (input.length === 4) {
+                checkPin();
+            }
+        }
+    }
+
+    function backspace() {
+        input = input.slice(0, -1);
+        updateDots();
+    }
+
+    function updateDots() {
+        for (let i = 0; i < 4; i++) {
+            const dot = document.getElementById(`dot-${i}`);
+            if (i < input.length) dot.classList.add('active');
+            else dot.classList.remove('active');
+        }
+    }
+
+    function checkPin() {
+        if (input === correctPin) {
+            setTimeout(() => {
+                document.getElementById('login-screen').style.transform = "translateY(-100vh)";
+                setTimeout(() => {
+                    document.getElementById('login-screen').classList.add('hidden');
+                    document.getElementById('main-system').style.display = 'flex';
+                }, 600);
+            }, 300);
+        } else {
+            input = "";
+            updateDots();
+            alert("ACESSO NEGADO");
+        }
+    }
+
+    // Lógica do Scanner
+    function startScan() {
+        const consoleEl = document.getElementById('console');
+        const btn = document.getElementById('btn-run');
+        btn.disabled = true;
+        
+        let logs = [
+            "> Iniciando bypass de geolocalização...",
+            "> Injetando SQL em Shifthub_DB...",
+            "> Localizando sinais SS7 ativos...",
+            "> OK: +55 (11) 98212-XXXX encontrado.",
+            "> OK: +55 (11) 99102-XXXX encontrado.",
+            "[SISTEMA]: BUSCA FINALIZADA."
+        ];
+
+        let i = 0;
+        let interval = setInterval(() => {
+            consoleEl.innerHTML += `<br><span style="color:#00ff41">${logs[i]}</span>`;
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+            i++;
+            if (i >= logs.length) clearInterval(interval);
+        }, 800);
+    }
+</script>
+
+</body>
+</html>
